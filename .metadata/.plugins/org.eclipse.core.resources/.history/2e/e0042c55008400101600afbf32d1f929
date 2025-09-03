@@ -1,0 +1,20 @@
+# Browser Configuration
+browser=chrome
+headless=false
+implicit.wait=10
+page.load.timeout=30
+
+# Application URLs
+base.url=https://www.amazon.com
+search.timeout=15
+
+# Test Data
+test.email=your_email@example.com
+test.password=your_password
+
+# Screenshot Configuration
+screenshot.on.failure=true
+screenshot.path=test-output/screenshots/
+
+# Report Configuration
+extent.report.path=test-output/ExtentReports/ExtentReport.html

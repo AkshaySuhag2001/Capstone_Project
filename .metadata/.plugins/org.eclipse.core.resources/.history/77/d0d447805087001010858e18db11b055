@@ -1,0 +1,24 @@
+package stepdefinition;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import pages.*;
+import utils.Config;
+import utils.DriverFactory;
+
+public class PatientSteps extends Hooks {
+  @Test
+  public void findPatientRecord() {
+    var driver = DriverFactory.get();
+    new LoginPage(driver).open().login(Config.username(), Config.password());
+    var home = new HomePage(driver);
+    home.goToFindPatient();
+    var find = new PatientPage(driver);
+    find.search("John"); // demo data includes many anonymized sample patients
+    // Simple sanity: first result should be clickable/openable
+    find.openFirstResult();
+    Assert.assertTrue(driver.getCurrentUrl().contains("patient") || driver.getPageSource().contains("Patient"),
+        "Expected patient dashboard after opening search result");
+  }
+}

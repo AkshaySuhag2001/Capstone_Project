@@ -1,0 +1,20 @@
+package pages;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.PageFactory;
+
+public class CartPage {
+    private WebDriver driver;
+    private By items = By.cssSelector(".cart-item-row");
+    private By checkoutBtn = By.cssSelector("button[name='checkout']");
+
+    public CartPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    public boolean hasItems() {
+        return !driver.findElements(items).isEmpty();
+    }
+
+    public void proceedToCheckout() { driver.findElement(checkoutBtn).click(); }
+}

@@ -1,0 +1,40 @@
+package pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.Config;
+import java.time.Duration;
+
+public class LoginPage {
+  private final WebDriver driver;
+  private final WebDriverWait wait;
+
+  private final By usernameField = By.cssSelector("input[type='text'], input[name='username']");
+  private final By continueBtn   = By.xpath("//button[.//span[text()='Continue'] or text()='Continue']");
+  private final By passwordField = By.cssSelector("input[type='password']");
+  private final By loginBtn      = By.xpath("//button[.//span[text()='Log in'] or text()='Log in']");
+  private final By loggedInMarker = By.xpath("//*[contains(.,'Find Patient') or contains(.,'Register a patient')]");
+
+  public LoginPage(WebDriver driver) {
+    this.driver = driver;
+    this.wait = new WebDriverWait(driver, Duration.ofSeconds(Config.timeoutSec()));
+  }
+
+  public LoginPage open() {
+    driver.get(Config.baseUrl() + "/openmrs/spa/login");
+    return this;
+  }
+
+  public void login(String user, String pass) {
+    wait.until(ExpectedConditions.visibilityOfElementLocated(usernameField)).clear();
+    driver.findElement(usernameField).sendKeys(user);
+    driver.findElement(continueBtn).click();
+    wait.until(ExpectedConditions.visibilityOfElementLocated(passwordField)).sendKeys(pass);
+    driver.findElement(loginBtn).click();
+    wait.until(ExpectedConditions.or(
+        ExpectedConditions.urlContains("/openmrs/spa"),
+        ExpectedConditions.visibilityOfElementLocated(loggedInMarker)
+    ));
+  }
+}

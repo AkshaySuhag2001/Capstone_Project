@@ -1,0 +1,19 @@
+package stepdefinition;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import pages.LoginPage;
+import utils.Config;
+import utils.DriverFactory;
+
+public class LoginSteps extends Hooks {
+  @Test
+  public void canLogin() {
+    var driver = DriverFactory.get();
+    var login = new LoginPage(driver).open();
+    login.login(Config.username(), Config.password());
+    Assert.assertTrue(driver.getCurrentUrl().contains("/openmrs/spa"),
+        "Expected to be on the SPA home after login");
+  }
+}

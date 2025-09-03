@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Amazon E-commerce Test Suite" parallel="methods" thread-count="3">
+    
+    <parameter name="browser" value="chrome"/>
+    
+    <test name="Smoke Tests" preserve-order="true">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="runner.TestRunner"/>
+        </classes>
+    </test>
+    
+    <test name="Regression Tests" preserve-order="false">
+        <groups>
+            <run>
+                <include name="regression"/>
+                <include name="search"/>
+                <include name="product"/>
+                <include name="cart"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="runner.TestRunner"/>
+        </classes>
+    </test>
+    
+</suite>

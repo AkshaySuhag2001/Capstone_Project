@@ -1,0 +1,35 @@
+package stepdefinitions;
+
+import io.cucumber.java.en.*;
+import org.testng.Assert;
+import pages.HomePage;
+import pages.LoginPage;
+import org.openqa.selenium.WebDriver;
+
+public class LoginSteps {
+    private WebDriver driver;
+    private HomePage homePage = new HomePage(driver);
+    private LoginPage loginPage = new LoginPage(driver);
+
+    @When("User clicks login link")
+    public void user_clicks_login_link() {
+        homePage.clickLoginLink();
+    }
+
+    @When("enters email {string} and password {string}")
+    public void enters_email_and_password(String email, String password) {
+        loginPage.enterEmail(email);
+        loginPage.enterPassword(password);
+        loginPage.clickLogin();
+    }
+
+    @Then("Error message is shown")
+    public void error_message_is_shown() {
+        Assert.assertTrue(loginPage.isErrorDisplayed(), "Error message not displayed!");
+    }
+
+    @Then("User is logged in successfully")
+    public void user_is_logged_in_successfully() {
+        Assert.assertTrue(loginPage.isUserLoggedIn(), "User login failed!");
+    }
+}

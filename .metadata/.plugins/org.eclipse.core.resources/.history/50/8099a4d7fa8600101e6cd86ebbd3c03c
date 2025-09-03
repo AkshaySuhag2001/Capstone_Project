@@ -1,0 +1,57 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+import java.util.regex.Pattern;
+
+public class ProductPage {
+	private WebDriver driver;
+
+	public ProductPage(WebDriver driver) {
+		this.driver = driver;
+	}
+
+	public void addToCart() {
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+		// Handle product attributes dynamically
+		if (driver.findElements(By.id("product_attribute_1")).size() > 0) {
+			new Select(driver.findElement(By.id("product_attribute_1"))).selectByIndex(1);
+		}
+		if (driver.findElements(By.id("product_attribute_2")).size() > 0) {
+			new Select(driver.findElement(By.id("product_attribute_2"))).selectByIndex(1);
+		}
+		if (driver.findElements(By.id("product_attribute_3")).size() > 0) {
+			new Select(driver.findElement(By.id("product_attribute_3"))).selectByIndex(1);
+		}
+
+		// Click Add to Cart button
+		WebElement addBtn = wait
+				.until(ExpectedConditions.elementToBeClickable(By.cssSelector("button[id^='add-to-cart-button']")));
+		addBtn.click();
+
+		// Wait for success message
+		wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".bar-notification.success")));
+
+		// Wait until cart quantity updates (e.g. (1))
+		wait.until(ExpectedConditions.textMatches(By.cssSelector("span.cart-qty"), Pattern.compile("\\(\\d+\\)")));
+	}
+
+	public void openCart() {
+	    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+	    // First, wait for the notification bar (success message) to disappear
+	    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".bar-notification.success")));
+
+	    // Then click the cart icon
+	    WebElement cartLink = wait.until(ExpectedConditions
+	            .elementToBeClickable(By.cssSelector("a.ico-cart")));
+	    cartLink.click();
+	}
+
+}

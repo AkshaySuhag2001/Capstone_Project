@@ -1,0 +1,14 @@
+1756742822579	Rename package 'pageobjects'
+1756742847510	Rename type 'FindPatientPage'
+1756742869521	Rename type 'RegisterPatientPage'
+1756742901164	Delete element
+1756742928591	Rename package 'tests'
+1756742951666	Rename type 'LoginTest'
+1756742974886	Rename type 'PatientSearchTest'
+1756742998339	Rename type 'RegisterPatientTest'
+1756743011952	Rename type 'BaseTest'
+1756743157199	Rename resource 'appointment.features'
+1756743718070	Move file
+1756744107802	Rename package 'stepdefinition'
+1756744710841	Move 'config.properties' to 'config'
+1756744716511	Move folder

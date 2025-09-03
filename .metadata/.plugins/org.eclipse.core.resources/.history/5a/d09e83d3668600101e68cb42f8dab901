@@ -1,0 +1,51 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.Select;
+
+
+import java.time.Duration;
+import java.util.regex.Pattern;
+
+public class ProductPage {
+    private WebDriver driver;
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void addToCart() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        // if product has required options (like processor, RAM) – select defaults
+        if (driver.findElements(By.id("product_attribute_1")).size() > 0) {
+            new Select(driver.findElement(By.id("product_attribute_1"))).selectByIndex(1); // Processor
+        }
+        if (driver.findElements(By.id("product_attribute_2")).size() > 0) {
+            new Select(driver.findElement(By.id("product_attribute_2"))).selectByIndex(1); // RAM
+        }
+        if (driver.findElements(By.id("product_attribute_3")).size() > 0) {
+            driver.findElement(By.id("product_attribute_3_6")).click(); // HDD option
+        }
+        if (driver.findElements(By.id("product_attribute_4")).size() > 0) {
+            driver.findElement(By.id("product_attribute_4_8")).click(); // OS option
+        }
+        if (driver.findElements(By.id("product_attribute_5")).size() > 0) {
+            driver.findElement(By.id("product_attribute_5_10")).click(); // Software option
+        }
+
+        // now click Add to cart
+        WebElement addBtn = wait.until(
+                ExpectedConditions.elementToBeClickable(By.cssSelector("button[id^='add-to-cart-button-']"))
+        );
+        addBtn.click();
+
+        // wait for success notification
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".bar-notification.success")));
+    }
+
+}

@@ -1,0 +1,103 @@
+package stepDefinitions;
+
+import io.cucumber.java.en.When;
+import io.cucumber.java.en.Then;
+import org.testng.Assert;
+import pages.ProductPage;
+
+/**
+ * ProductSteps class for product page step definitions
+ */
+public class ProductSteps {
+    private ProductPage productPage;
+    
+    public ProductSteps() {
+        this.productPage = new ProductPage();
+    }
+    
+    @Then("I should be on the product detail page")
+    public void i_should_be_on_the_product_detail_page() {
+        Assert.assertTrue(productPage.isProductPageLoaded(), 
+            "Product detail page should be loaded");
+    }
+    
+    @Then("I should see product details")
+    public void i_should_see_product_details() {
+        Assert.assertTrue(productPage.isProductPageLoaded(), 
+            "Product page should be loaded with details");
+        
+        String productTitle = productPage.getProductTitle();
+        Assert.assertFalse(productTitle.isEmpty(), 
+            "Product title should be displayed");
+    }
+    
+    @Then("I should see the product title")
+    public void i_should_see_the_product_title() {
+        String productTitle = productPage.getProductTitle();
+        Assert.assertFalse(productTitle.isEmpty(), 
+            "Product title should be displayed");
+        System.out.println("Product title: " + productTitle);
+    }
+    
+    @Then("I should see the product price")
+    public void i_should_see_the_product_price() {
+        String productPrice = productPage.getProductPrice();
+        Assert.assertFalse(productPrice.equals("Price not available"), 
+            "Product price should be available");
+        System.out.println("Product price: " + productPrice);
+    }
+    
+    @When("I click on Add to Cart button")
+    public void i_click_on_add_to_cart_button() {
+        Assert.assertTrue(productPage.isAddToCartButtonAvailable(), 
+            "Add to Cart button should be available");
+        productPage.clickAddToCart();
+    }
+    
+    @When("I add the product to cart")
+    public void i_add_the_product_to_cart() {
+        Assert.assertTrue(productPage.isAddToCartButtonAvailable(), 
+            "Add to Cart button should be available");
+        productPage.clickAddToCart();
+    }
+    
+    @Then("the product should be added to cart")
+    public void the_product_should_be_added_to_cart() {
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        
+        String currentUrl = productPage.getCurrentUrl();
+        boolean addedSuccessfully = currentUrl.contains("cart") || 
+                                  productPage.isAddToCartSuccessful() ||
+                                  currentUrl.contains("add-to-cart");
+        
+        Assert.assertTrue(addedSuccessfully, 
+            "Product should be successfully added to cart");
+    }
+    
+    @Then("I should see Add to Cart button")
+    public void i_should_see_add_to_cart_button() {
+        Assert.assertTrue(productPage.isAddToCartButtonAvailable(), 
+            "Add to Cart button should be visible");
+    }
+    
+    @When("I click on Buy Now button")
+    public void i_click_on_buy_now_button() {
+        if (productPage.isBuyNowButtonAvailable()) {
+            productPage.clickBuyNow();
+        } else {
+            System.out.println("Buy Now button not available for this product");
+        }
+    }
+    
+    @Then("I should see product availability status")
+    public void i_should_see_product_availability_status() {
+        String availability = productPage.getAvailabilityStatus();
+        Assert.assertFalse(availability.equals("Availability info not found"), 
+            "Product availability should be displayed");
+        System.out.println("Product availability: " + availability);
+    }
+}

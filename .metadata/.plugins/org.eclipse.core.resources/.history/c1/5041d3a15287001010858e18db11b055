@@ -1,0 +1,5 @@
+browser=edge
+url=https://o3.openmrs.org/
+username=admin
+password=Admin123
+timeout=15

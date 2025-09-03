@@ -1,0 +1,37 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class PatientPage extends BasePage {
+
+    private By givenName = By.name("givenName");
+    private By familyName = By.name("familyName");
+    private By gender = By.id("gender-field");
+    private By birthDay = By.id("birthdateDay-field");
+    private By birthMonth = By.id("birthdateMonth-field");
+    private By birthYear = By.id("birthdateYear-field");
+    private By confirmButton = By.id("submit");
+    private By searchInput = By.id("patient-search");
+
+    public PatientPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void enterPatientDetails(String firstName, String lastName, String genderValue, String day, String month, String year) {
+        driver.findElement(givenName).sendKeys(firstName);
+        driver.findElement(familyName).sendKeys(lastName);
+        driver.findElement(gender).sendKeys(genderValue);
+        driver.findElement(birthDay).sendKeys(day);
+        driver.findElement(birthMonth).sendKeys(month);
+        driver.findElement(birthYear).sendKeys(year);
+    }
+
+    public void confirmRegistration() {
+        driver.findElement(confirmButton).click();
+    }
+
+    public void searchPatient(String name) {
+        driver.findElement(searchInput).sendKeys(name);
+    }
+}

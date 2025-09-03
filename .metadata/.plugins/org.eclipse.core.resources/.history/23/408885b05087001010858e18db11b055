@@ -1,0 +1,49 @@
+package stepdefinitions;
+
+import io.cucumber.java.en.*;
+import org.assertj.core.api.Assertions;
+import pages.HomePage;
+import pages.PatientPage;
+
+public class PatientSteps {
+
+    private HomePage home;
+    private PatientPage patient;
+
+    @Given("User navigates to Register Patient")
+    public void user_navigates_to_register_patient() {
+        home = new HomePage(Hooks.context.getDriver());
+        patient = new PatientPage(Hooks.context.getDriver());
+        home.goToRegisterPatient();
+    }
+
+    @When("User registers patient {string} {string} gender {string} DOB {string}-{string}-{string}")
+    public void user_registers_patient(String first, String last, String gender, String day, String month, String year) {
+        patient.fillRegistration(first, last, gender, day, month, year);
+        patient.submitRegistration();
+    }
+
+    @Then("Patient dashboard should be visible")
+    public void patient_dashboard_should_be_visible() {
+        Assertions.assertThat(patient.isPatientHeaderVisible())
+                  .as("Patient header visible after registration")
+                  .isTrue();
+    }
+
+    @Given("User navigates to Find/Search Patient")
+    public void user_navigates_to_search_patient() {
+        home = new HomePage(Hooks.context.getDriver());
+        patient = new PatientPage(Hooks.context.getDriver());
+        home.goToSearchPatient();
+    }
+
+    @When("User searches patient by {string}")
+    public void user_searches_patient_by(String query) {
+        patient.searchPatient(query);
+    }
+
+    @When("User opens first patient result")
+    public void user_opens_first_patient_result() {
+        patient.openFirstSearchResult();
+    }
+}

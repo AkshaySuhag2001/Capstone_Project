@@ -1,0 +1,8 @@
+@smoke @login
+Feature: Amazon login checks
+
+  Scenario: Invalid login shows error
+    Given User is on Amazon home page
+    When User navigates to sign in
+    And User logs in with email "invalid@example.com" and password "badpass"
+    Then An authentication error containing "There was a problem" should be shown

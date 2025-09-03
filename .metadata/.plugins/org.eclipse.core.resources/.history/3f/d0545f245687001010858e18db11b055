@@ -1,0 +1,17 @@
+package utils;
+
+import org.openqa.selenium.WebDriver;
+
+public class TestContext {
+    private final WebDriver driver;
+    private final String baseUrl;
+
+    public TestContext() {
+        DriverFactory.initDriver();
+        this.driver = DriverFactory.getDriver();
+        this.baseUrl = ConfigReader.get("baseUrl");
+    }
+
+    public WebDriver getDriver() { return driver; }
+    public String getBaseUrl() { return baseUrl; }
+}

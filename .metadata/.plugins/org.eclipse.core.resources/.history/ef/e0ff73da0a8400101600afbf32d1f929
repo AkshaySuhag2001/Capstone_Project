@@ -1,0 +1,247 @@
+package pages;
+
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import utils.DriverManager;
+import java.time.Duration;
+import java.util.List;
+
+/**
+ * ProductPage with enhanced detection
+ */
+public class ProductPage extends BasePage {
+    private WebDriverWait wait;
+    
+    // Primary product page elements
+    @FindBy(id = "productTitle")
+    private WebElement productTitle;
+    
+    @FindBy(css = "span.a-price-whole, .a-price .a-offscreen")
+    private WebElement productPrice;
+    
+    @FindBy(id = "add-to-cart-button")
+    private WebElement addToCartButton;
+    
+    @FindBy(id = "availability")
+    private WebElement availabilityInfo;
+    
+    // Alternative selectors for different Amazon layouts
+    @FindBy(css = "#productTitle, h1[data-automation-id='product-title'], .product-title")
+    private List<WebElement> alternativeProductTitles;
+    
+    @FindBy(css = ".a-price, .a-price-range, .price, #price_inside_buybox")
+    private List<WebElement> alternativeProductPrices;
+    
+    @FindBy(css = "#add-to-cart-button, #buy-now-button, input[name='submit.add-to-cart']")
+    private List<WebElement> alternativeAddToCartButtons;
+    
+    public ProductPage() {
+        this.driver = DriverManager.getDriver();
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        PageFactory.initElements(driver, this);
+    }
+    
+    public boolean isProductPageLoaded() {
+        try {
+            // Check if we're on a product page by multiple indicators
+            String currentUrl = driver.getCurrentUrl();
+            String pageTitle = driver.getTitle();
+            
+            System.out.println("🔍 Product page check - URL: " + currentUrl);
+            System.out.println("🔍 Product page check - Title: " + pageTitle);
+            
+            // URL-based detection (most reliable)
+            boolean urlIndicatesProductPage = currentUrl.contains("/dp/") || 
+                                            currentUrl.contains("/product/") ||
+                                            currentUrl.contains("/gp/product/");
+            
+            // Title-based detection
+            boolean titleIndicatesAmazon = pageTitle.toLowerCase().contains("amazon");
+            
+            // Element-based detection
+            boolean hasProductElements = isElementPresent(productTitle) || 
+                                       !alternativeProductTitles.isEmpty();
+            
+            System.out.println("🔍 Product page indicators - URL: " + urlIndicatesProductPage + 
+                             ", Title: " + titleIndicatesAmazon + 
+                             ", Elements: " + hasProductElements);
+            
+            // If URL indicates product page, it's likely correct even if elements aren't loaded yet
+            if (urlIndicatesProductPage) {
+                System.out.println("✅ Product page detected via URL pattern");
+                return true;
+            }
+            
+            // Fallback to element detection
+            if (hasProductElements && titleIndicatesAmazon) {
+                System.out.println("✅ Product page detected via elements");
+                return true;
+            }
+            
+            // Wait briefly for elements to load
+            try {
+                wait.until(ExpectedConditions.or(
+                    ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.id("productTitle")),
+                    ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.cssSelector("h1[data-automation-id='product-title']")),
+                    ExpectedConditions.urlContains("/dp/")
+                ));
+                System.out.println("✅ Product page detected after wait");
+                return true;
+            } catch (Exception e) {
+                System.out.println("⚠️ Product page detection timeout, but may still be valid");
+                // If URL suggests product page, assume it's correct
+                return urlIndicatesProductPage;
+            }
+            
+        } catch (Exception e) {
+            System.out.println("❌ Error checking product page: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    public String getProductTitle() {
+        try {
+            // Try primary selector first
+            if (isElementPresent(productTitle)) {
+                return productTitle.getText().trim();
+            }
+            
+            // Try alternative selectors
+            for (WebElement titleElement : alternativeProductTitles) {
+                if (isElementPresent(titleElement) && !titleElement.getText().trim().isEmpty()) {
+                    return titleElement.getText().trim();
+                }
+            }
+            
+            // Fallback: try to find any h1 or title-like element
+            try {
+                List<WebElement> headings = driver.findElements(org.openqa.selenium.By.cssSelector("h1, .a-size-large, .product-title"));
+                for (WebElement heading : headings) {
+                    String text = heading.getText().trim();
+                    if (!text.isEmpty() && text.length() > 10) { // Reasonable title length
+                        return text;
+                    }
+                }
+            } catch (Exception e) {
+                // Continue to return default
+            }
+            
+            return "Product title not available";
+        } catch (Exception e) {
+            System.out.println("❌ Error getting product title: " + e.getMessage());
+            return "Product title not available";
+        }
+    }
+    
+    public String getProductPrice() {
+        try {
+            // Try primary selector
+            if (isElementPresent(productPrice)) {
+                return productPrice.getText().trim();
+            }
+            
+            // Try alternative selectors
+            for (WebElement priceElement : alternativeProductPrices) {
+                if (isElementPresent(priceElement) && !priceElement.getText().trim().isEmpty()) {
+                    String priceText = priceElement.getText().trim();
+                    if (priceText.contains("$") || priceText.matches(".*\\d+.*")) {
+                        return priceText;
+                    }
+                }
+            }
+            
+            return "Price not available";
+        } catch (Exception e) {
+            System.out.println("❌ Error getting product price: " + e.getMessage());
+            return "Price not available";
+        }
+    }
+    
+    public boolean isAddToCartButtonAvailable() {
+        try {
+            // Try primary selector
+            if (isElementPresent(addToCartButton)) {
+                return true;
+            }
+            
+            // Try alternative selectors
+            for (WebElement buttonElement : alternativeAddToCartButtons) {
+                if (isElementPresent(buttonElement)) {
+                    return true;
+                }
+            }
+            
+            return false;
+        } catch (Exception e) {
+            System.out.println("❌ Error checking add to cart button: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    public void clickAddToCart() {
+        try {
+            // Try primary selector first
+            if (isElementPresent(addToCartButton)) {
+                wait.until(ExpectedConditions.elementToBeClickable(addToCartButton));
+                addToCartButton.click();
+                System.out.println("✅ Clicked Add to Cart button (primary)");
+                return;
+            }
+            
+            // Try alternative selectors
+            for (WebElement buttonElement : alternativeAddToCartButtons) {
+                if (isElementPresent(buttonElement)) {
+                    wait.until(ExpectedConditions.elementToBeClickable(buttonElement));
+                    buttonElement.click();
+                    System.out.println("✅ Clicked Add to Cart button (alternative)");
+                    return;
+                }
+            }
+            
+            System.out.println("⚠️ No Add to Cart button found");
+            
+        } catch (Exception e) {
+            System.out.println("❌ Error clicking add to cart: " + e.getMessage());
+            throw new RuntimeException("Failed to click add to cart button", e);
+        }
+    }
+    
+    public String getAvailabilityStatus() {
+        try {
+            if (isElementPresent(availabilityInfo)) {
+                return availabilityInfo.getText().trim();
+            }
+            
+            // Try alternative selectors for availability
+            try {
+                List<WebElement> availabilityElements = driver.findElements(
+                    org.openqa.selenium.By.cssSelector("#availability, .availability, .stock-info, #merchant-info")
+                );
+                for (WebElement element : availabilityElements) {
+                    String text = element.getText().trim();
+                    if (!text.isEmpty()) {
+                        return text;
+                    }
+                }
+            } catch (Exception e) {
+                // Continue to return default
+            }
+            
+            return "Availability info not found";
+        } catch (Exception e) {
+            System.out.println("❌ Error getting availability: " + e.getMessage());
+            return "Availability info not found";
+        }
+    }
+    
+    private boolean isElementPresent(WebElement element) {
+        try {
+            return element != null && element.isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

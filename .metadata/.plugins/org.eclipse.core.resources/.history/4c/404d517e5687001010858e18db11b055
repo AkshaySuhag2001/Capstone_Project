@@ -1,0 +1,13 @@
+@smoke @login
+Feature: Login
+
+  Background:
+    Given User is on OpenMRS login page
+
+  Scenario: Valid login
+    When User logs in with valid credentials
+    Then User should be logged in
+
+  Scenario: Invalid login
+    When User logs in with username "wrong@test.com" and password "badpass"
+    Then Login error should be shown

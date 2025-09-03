@@ -1,0 +1,50 @@
+package stepdefinitions;
+
+import io.cucumber.java.en.*;
+import org.assertj.core.api.Assertions;
+import pages.HomePage;
+import pages.LoginPage;
+import utils.ConfigReader;
+
+public class LoginSteps {
+
+    private LoginPage login;
+    private HomePage home;
+
+    @Given("User is on OpenMRS login page")
+    public void user_is_on_login_page() {
+        login = new LoginPage(Hooks.context.getDriver());
+        home = new HomePage(Hooks.context.getDriver());
+        login.open(Hooks.context.getBaseUrl());
+    }
+
+    @When("User logs in with valid credentials")
+    public void user_logs_in_with_valid_credentials() {
+        login.enterUsername(ConfigReader.get("username"));
+        login.enterPassword(ConfigReader.get("password"));
+        login.chooseLocation(ConfigReader.get("location"));
+        login.clickLogin();
+    }
+
+    @When("User logs in with username {string} and password {string}")
+    public void user_logs_in_with_username_and_password(String user, String pass) {
+        login.enterUsername(user);
+        login.enterPassword(pass);
+        login.chooseLocation(ConfigReader.get("location"));
+        login.clickLogin();
+    }
+
+    @Then("User should be logged in")
+    public void user_should_be_logged_in() {
+        Assertions.assertThat(login.isLoggedIn() || home.isLoaded())
+                  .as("Expect user menu/home shell after login")
+                  .isTrue();
+    }
+
+    @Then("Login error should be shown")
+    public void login_error_should_be_shown() {
+        Assertions.assertThat(login.isErrorVisible())
+                  .as("Expect an error message for invalid login")
+                  .isTrue();
+    }
+}

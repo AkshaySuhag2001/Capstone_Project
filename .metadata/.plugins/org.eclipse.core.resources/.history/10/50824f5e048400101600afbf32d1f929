@@ -1,0 +1,85 @@
+package pages;
+
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import java.util.List;
+
+/**
+ * SearchPage class for Amazon search results page
+ */
+public class SearchPage extends BasePage {
+    
+    @FindBy(css = "[data-component-type='s-search-result']")
+    private List<WebElement> searchResults;
+    
+    @FindBy(css = "[data-component-type='s-search-result'] h2 a")
+    private List<WebElement> productTitles;
+    
+    @FindBy(css = "[data-component-type='s-search-result'] .a-price-whole")
+    private List<WebElement> productPrices;
+    
+    @FindBy(css = "[data-component-type='s-search-result'] img")
+    private List<WebElement> productImages;
+    
+    @FindBy(css = "span[data-component-type='s-result-info-bar'] span")
+    private WebElement resultsCount;
+    
+    @FindBy(css = ".s-pagination-next")
+    private WebElement nextPageButton;
+    
+    public int getSearchResultsCount() {
+        return searchResults.size();
+    }
+    
+    public void clickSearchResult(int index) {
+        if (index >= 0 && index < searchResults.size()) {
+            clickElement(productTitles.get(index));
+        } else {
+            throw new IndexOutOfBoundsException("Search result index out of bounds: " + index);
+        }
+    }
+    
+    public void clickFirstSearchResult() {
+        if (!productTitles.isEmpty()) {
+            clickElement(productTitles.get(0));
+        } else {
+            throw new RuntimeException("No search results found");
+        }
+    }
+    
+    public String getProductTitle(int index) {
+        if (index >= 0 && index < productTitles.size()) {
+            return getElementText(productTitles.get(index));
+        }
+        return "";
+    }
+    
+    public String getProductPrice(int index) {
+        if (index >= 0 && index < productPrices.size()) {
+            return getElementText(productPrices.get(index));
+        }
+        return "";
+    }
+    
+    public boolean areSearchResultsDisplayed() {
+        return !searchResults.isEmpty();
+    }
+    
+    public String getResultsCount() {
+        try {
+            return getElementText(resultsCount);
+        } catch (Exception e) {
+            return "Results count not found";
+        }
+    }
+    
+    public void clickNextPage() {
+        if (isElementDisplayed(nextPageButton)) {
+            clickElement(nextPageButton);
+        }
+    }
+    
+    public boolean isNextPageAvailable() {
+        return isElementDisplayed(nextPageButton);
+    }
+}

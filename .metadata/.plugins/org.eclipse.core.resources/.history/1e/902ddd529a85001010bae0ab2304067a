@@ -1,0 +1,24 @@
+package pages;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.PageFactory;
+
+public class CartPage {
+    private WebDriver driver;
+    private By items = By.cssSelector(".cart-item-row");
+    private By termsCheckbox = By.id("termsofservice");
+    private By checkoutBtn = By.id("checkout"); // correct id, not name
+
+    public CartPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    public boolean hasItems() {
+        return !driver.findElements(items).isEmpty();
+    }
+
+    public void proceedToCheckout() {
+        // Check terms first
+        driver.findElement(termsCheckbox).click();
+        driver.findElement(checkoutBtn).click();
+    }}

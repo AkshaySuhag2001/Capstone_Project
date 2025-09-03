@@ -1,0 +1,30 @@
+package pageobjects;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.Config;
+import java.time.Duration;
+
+public class HomePage {
+  private final WebDriver driver;
+  private final WebDriverWait wait;
+
+  private final By findPatientTile = By.xpath("//*[contains(.,'Find Patient')]");
+  private final By registerPatientTile = By.xpath("//*[contains(.,'Register a patient')]");
+
+  public HomePage(WebDriver driver) {
+    this.driver = driver;
+    this.wait = new WebDriverWait(driver, Duration.ofSeconds(Config.timeoutSec()));
+  }
+
+  public void open() { driver.get(Config.baseUrl() + "/openmrs/spa"); }
+
+  public void goToFindPatient() {
+    wait.until(ExpectedConditions.elementToBeClickable(findPatientTile)).click();
+  }
+
+  public void goToRegisterPatient() {
+    wait.until(ExpectedConditions.elementToBeClickable(registerPatientTile)).click();
+  }
+}

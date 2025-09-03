@@ -1,0 +1,8 @@
+Feature: Appointment Scheduling
+
+  @regression @appointment
+  Scenario: Schedule appointment for patient
+    Given User is logged in
+    When User searches for patient "John Doe"
+    And schedules appointment "2025-09-10" at "09:30 AM"
+    Then Appointment should be scheduled successfully

@@ -1,0 +1,111 @@
+package utils;
+
+import io.github.bonigarcia.wdm.WebDriverManager;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
+
+import java.time.Duration;
+
+/**
+ * DriverManager utility class for WebDriver management
+ */
+public class DriverManager {
+    private static ThreadLocal<WebDriver> driverThreadLocal = new ThreadLocal<>();
+    private static boolean isWebDriverSetup = false;
+    
+    // Synchronized setup to avoid multiple downloads
+    private static synchronized void setupWebDriverManager() {
+        if (!isWebDriverSetup) {
+            WebDriverManager.chromedriver().setup();
+            WebDriverManager.firefoxdriver().setup();
+            WebDriverManager.edgedriver().setup();
+            isWebDriverSetup = true;
+        }
+    }
+    
+    public static void initializeDriver(String browserName) {
+        setupWebDriverManager(); // Setup drivers only once
+        
+        WebDriver driver = null;
+        
+        switch (browserName.toLowerCase()) {
+            case "chrome":
+                ChromeOptions chromeOptions = new ChromeOptions();
+                if (ConfigReader.isHeadless()) {
+                    chromeOptions.addArguments("--headless");
+                }
+                chromeOptions.addArguments("--disable-gpu");
+                chromeOptions.addArguments("--no-sandbox");
+                chromeOptions.addArguments("--disable-dev-shm-usage");
+                chromeOptions.addArguments("--disable-extensions");
+                chromeOptions.addArguments("--window-size=1920,1080");
+                // Add these for better stability
+                chromeOptions.addArguments("--disable-blink-features=AutomationControlled");
+                chromeOptions.addArguments("--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+                driver = new ChromeDriver(chromeOptions);
+                break;
+                
+            case "firefox":
+                FirefoxOptions firefoxOptions = new FirefoxOptions();
+                if (ConfigReader.isHeadless()) {
+                    firefoxOptions.addArguments("--headless");
+                }
+                driver = new FirefoxDriver(firefoxOptions);
+                break;
+                
+            case "edge":
+                EdgeOptions edgeOptions = new EdgeOptions();
+                if (ConfigReader.isHeadless()) {
+                    edgeOptions.addArguments("--headless");
+                }
+                driver = new EdgeDriver(edgeOptions);
+                break;
+                
+            default:
+                throw new IllegalArgumentException("Browser not supported: " + browserName);
+        }
+        
+        // Configure driver
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(ConfigReader.getImplicitWait()));
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(ConfigReader.getPageLoadTimeout()));
+        
+        setDriver(driver);
+        System.out.println("✅ WebDriver initialized successfully for: " + browserName);
+    }
+    
+    public static WebDriver getDriver() {
+        return driverThreadLocal.get();
+    }
+    
+    public static void setDriver(WebDriver driver) {
+        driverThreadLocal.set(driver);
+    }
+    
+    public static void quitDriver() {
+        WebDriver driver = driverThreadLocal.get();
+        if (driver != null) {
+            driver.quit();
+            driverThreadLocal.remove();
+            System.out.println("✅ WebDriver closed successfully");
+        }
+    }
+    
+    public static void navigateTo(String url) {
+        getDriver().get(url);
+        System.out.println("🌐 Navigated to: " + url);
+    }
+    
+    public static String getCurrentTitle() {
+        return getDriver().getTitle();
+    }
+    
+    public static String getCurrentUrl() {
+        return getDriver().getCurrentUrl();
+    }
+}

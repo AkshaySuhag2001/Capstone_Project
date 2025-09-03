@@ -1,0 +1,39 @@
+package stepdefinitions;
+
+import base.BaseTest;
+import io.cucumber.java.*;
+import com.aventstack.extentreports.ExtentReports;
+import com.aventstack.extentreports.ExtentTest;
+import utils.ExtentManager;
+import utils.ScreenshotUtil;
+
+public class Hooks extends BaseTest {
+
+    private static ExtentReports extent = ExtentManager.getInstance();
+    // Keep a thread-local test if you want parallel extend later (simple example omitted)
+
+    @Before
+    public void beforeScenario(Scenario scenario) {
+        setUp();
+        // create extent test node
+        ExtentTest test = extent.createTest(scenario.getName());
+        scenario.log("Starting: " + scenario.getName());
+    }
+
+    @After
+    public void afterScenario(Scenario scenario) {
+        try {
+            if (scenario.isFailed()) {
+                String path = ScreenshotUtil.takeScreenshot(getDriver(), scenario.getName().replaceAll("\\W+","_"));
+                if (path != null) {
+                    byte[] bytes = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path));
+                    scenario.attach(bytes, "image/png", "Failure Screenshot");
+                }
+            }
+        } catch (Exception ignored) {}
+
+        tearDown();
+        // flush extent at end of session (Cucumber/TestNG will run multiple times, but safe to flush here)
+        extent.flush();
+    }
+}

@@ -1,0 +1,26 @@
+package tests;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import pages.*;
+import utils.Config;
+import utils.DriverFactory;
+
+import java.util.UUID;
+
+public class RegisterPatientTest extends BaseTest {
+  @Test
+  public void registerNewPatient() {
+    var driver = DriverFactory.get();
+    new LoginPage(driver).open().login(Config.username(), Config.password());
+    var home = new HomePage(driver);
+    home.goToRegisterPatient();
+    var reg = new AppointmentPage(driver);
+    String unique = UUID.randomUUID().toString().substring(0,8);
+    reg.fillMinimal("Test"+unique, "User", "M", "1990-01-01");
+    reg.submit();
+    Assert.assertTrue(driver.getPageSource().contains("Patient") || driver.getCurrentUrl().contains("patient"),
+        "Expected to reach patient details after saving");
+  }
+}

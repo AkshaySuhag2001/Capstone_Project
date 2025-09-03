@@ -1,0 +1,18 @@
+@regression @patient
+Feature: Patient management
+
+  Background:
+    Given User is on OpenMRS login page
+    When User logs in with valid credentials
+    Then User should be logged in
+
+  Scenario: Register a new patient
+    Given User navigates to Register Patient
+    When User registers patient "John" "Doe" gender "Male" DOB "12"-"March"-"1990"
+    Then Patient dashboard should be visible
+
+  Scenario: Search and open patient from list
+    Given User navigates to Find/Search Patient
+    When User searches patient by "John"
+    And User opens first patient result
+    Then Patient dashboard should be visible

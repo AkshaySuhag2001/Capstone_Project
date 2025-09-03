@@ -1,0 +1,42 @@
+package hooks;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import io.cucumber.java.Scenario;
+import utils.ConfigReader;
+import utils.DriverManager;
+import utils.Screenshot;
+
+/**
+ * TestHooks class for Cucumber Before and After hooks
+ */
+public class TestHooks {
+    
+    @Before
+    public void setUp(Scenario scenario) {
+        System.out.println("Starting scenario: " + scenario.getName());
+        
+        // Initialize WebDriver
+        String browser = ConfigReader.getBrowser();
+        DriverManager.initializeDriver(browser);
+        
+        // Create screenshot directory
+        Screenshot.createScreenshotDirectory();
+    }
+    
+    @After
+    public void tearDown(Scenario scenario) {
+        System.out.println("Finishing scenario: " + scenario.getName());
+        
+        // Capture screenshot if scenario failed
+        if (scenario.isFailed() && ConfigReader.isScreenshotOnFailure()) {
+            String screenshotPath = Screenshot.captureScreenshot(scenario.getName());
+            if (screenshotPath != null) {
+                System.out.println("Screenshot saved for failed scenario: " + screenshotPath);
+            }
+        }
+        
+        // Close WebDriver
+        DriverManager.quitDriver();
+    }
+}

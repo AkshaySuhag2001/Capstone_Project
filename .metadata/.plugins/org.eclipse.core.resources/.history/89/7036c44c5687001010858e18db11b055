@@ -1,0 +1,21 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class AppointmentPage extends BasePage {
+
+    private final By appointmentsApp = By.xpath("//a[contains(@href,'appointments') or contains(.,'Appointment')]");
+    private final By createAppointmentBtn = By.xpath("//button[contains(.,'Create') or @data-test='create-appointment']");
+    private final By appointmentForm = By.cssSelector("form[role='form'], form");
+
+    public AppointmentPage(WebDriver driver) { super(driver); }
+
+    public void openAppointments() { wait.click(appointmentsApp); }
+    public boolean isFormVisible() {
+        try { return wait.visible(appointmentForm).isDisplayed(); }
+        catch (Exception e) { return false; }
+    }
+
+    public void startCreateAppointment() { wait.click(createAppointmentBtn); }
+}

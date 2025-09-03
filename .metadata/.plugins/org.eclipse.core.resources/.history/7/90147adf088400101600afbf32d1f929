@@ -1,0 +1,141 @@
+package pages;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import java.time.Duration;
+import java.util.List;
+
+/**
+ * SearchPage class with updated Amazon search result locators
+ */
+public class SearchPage {
+    private WebDriver driver;
+    private WebDriverWait wait;
+    
+    // Multiple locator strategies for search results
+    @FindBy(css = "[data-component-type='s-search-result']")
+    private List<WebElement> searchResults;
+    
+    @FindBy(css = ".s-result-item")
+    private List<WebElement> altSearchResults;
+    
+    @FindBy(css = ".s-search-results .s-result-item")
+    private List<WebElement> altSearchResults2;
+    
+    @FindBy(css = "[data-component-type='s-search-result'] h2 a")
+    private List<WebElement> searchResultTitles;
+    
+    @FindBy(css = ".s-result-item h2 a, .s-result-item .a-size-medium")
+    private List<WebElement> altSearchResultTitles;
+    
+    @FindBy(css = "[data-component-type='s-search-result'] .a-price")
+    private List<WebElement> searchResultPrices;
+    
+    @FindBy(css = ".s-result-item .a-price, .s-result-item .a-offscreen")
+    private List<WebElement> altSearchResultPrices;
+    
+    public SearchPage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        PageFactory.initElements(driver, this);
+    }
+    
+    public boolean areSearchResultsDisplayed() {
+        try {
+            // Wait for search results to load
+            wait.until(ExpectedConditions.or(
+                ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.cssSelector("[data-component-type='s-search-result']")),
+                ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.cssSelector(".s-result-item")),
+                ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.cssSelector(".s-search-results"))
+            ));
+            
+            List<WebElement> results = getSearchResults();
+            boolean hasResults = results.size() > 0;
+            
+            System.out.println("🔍 Search results found: " + results.size());
+            if (hasResults) {
+                System.out.println("📋 Current URL: " + driver.getCurrentUrl());
+            }
+            
+            return hasResults;
+        } catch (Exception e) {
+            System.out.println("❌ Search results verification failed: " + e.getMessage());
+            System.out.println("📋 Current URL: " + driver.getCurrentUrl());
+            System.out.println("📋 Page source length: " + driver.getPageSource().length());
+            return false;
+        }
+    }
+    
+    private List<WebElement> getSearchResults() {
+        // Try multiple locator strategies
+        if (!searchResults.isEmpty()) {
+            return searchResults;
+        } else if (!altSearchResults.isEmpty()) {
+            return altSearchResults;
+        } else {
+            return altSearchResults2;
+        }
+    }
+    
+    public int getSearchResultCount() {
+        List<WebElement> results = getSearchResults();
+        return results.size();
+    }
+    
+    public void clickFirstSearchResult() {
+        try {
+            List<WebElement> results = getSearchResults();
+            if (results.isEmpty()) {
+                throw new RuntimeException("No search results found");
+            }
+            
+            WebElement firstResult = results.get(0);
+            // Try to find clickable title link within the result
+            try {
+                WebElement titleLink = firstResult.findElement(org.openqa.selenium.By.cssSelector("h2 a, .a-size-medium a, [data-cy='title-recipe-title'] a"));
+                wait.until(ExpectedConditions.elementToBeClickable(titleLink));
+                titleLink.click();
+                System.out.println("✅ Clicked on first search result");
+            } catch (Exception e) {
+                // Fallback: click on the result container itself
+                wait.until(ExpectedConditions.elementToBeClickable(firstResult));
+                firstResult.click();
+                System.out.println("✅ Clicked on first search result (fallback)");
+            }
+            
+        } catch (Exception e) {
+            System.out.println("❌ Failed to click first search result: " + e.getMessage());
+            throw new RuntimeException("Failed to click first search result", e);
+        }
+    }
+    
+    public boolean doResultsContainTitles() {
+        try {
+            List<WebElement> titles = searchResultTitles.isEmpty() ? altSearchResultTitles : searchResultTitles;
+            boolean hasTitles = !titles.isEmpty();
+            System.out.println("📝 Product titles found: " + titles.size());
+            return hasTitles;
+        } catch (Exception e) {
+            System.out.println("❌ Title verification failed: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    public boolean areProductPricesVisible() {
+        try {
+            List<WebElement> prices = searchResultPrices.isEmpty() ? altSearchResultPrices : searchResultPrices;
+            boolean hasPrices = !prices.isEmpty();
+            System.out.println("💰 Product prices found: " + prices.size());
+            return hasPrices;
+        } catch (Exception e) {
+            System.out.println("❌ Price verification failed: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    
+}

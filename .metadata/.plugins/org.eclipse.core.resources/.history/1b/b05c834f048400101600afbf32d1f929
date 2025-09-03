@@ -1,0 +1,67 @@
+package pages;
+
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+
+/**
+ * HomePage class for Amazon home page interactions
+ */
+public class HomePage extends BasePage {
+    
+    @FindBy(id = "twotabsearchtextbox")
+    private WebElement searchBox;
+    
+    @FindBy(id = "nav-search-submit-button")
+    private WebElement searchButton;
+    
+    @FindBy(id = "nav-link-accountList")
+    private WebElement signInButton;
+    
+    @FindBy(id = "nav-cart")
+    private WebElement cartIcon;
+    
+    @FindBy(id = "nav-logo-sprites")
+    private WebElement amazonLogo;
+    
+    public void navigateToHomePage() {
+        driver.get("https://www.amazon.com");
+        waitForPageToLoad();
+    }
+    
+    public void searchProduct(String searchTerm) {
+        waitForElementToBeVisible(searchBox);
+        enterText(searchBox, searchTerm);
+        clickElement(searchButton);
+    }
+    
+    public void clickSignIn() {
+        clickElement(signInButton);
+    }
+    
+    public void clickCart() {
+        clickElement(cartIcon);
+    }
+    
+    public boolean isAmazonLogoDisplayed() {
+        return isElementDisplayed(amazonLogo);
+    }
+    
+    public String getSearchBoxPlaceholder() {
+        return searchBox.getAttribute("placeholder");
+    }
+    
+    public boolean isPageLoaded() {
+        return isElementDisplayed(searchBox) && 
+               isElementDisplayed(amazonLogo) && 
+               isElementDisplayed(cartIcon);
+    }
+    
+    public String getCartCount() {
+        try {
+            WebElement cartCount = driver.findElement(org.openqa.selenium.By.id("nav-cart-count"));
+            return getElementText(cartCount);
+        } catch (Exception e) {
+            return "0";
+        }
+    }
+}

@@ -1,0 +1,27 @@
+# Browser Configuration
+browser=chrome
+headless=false
+implicit.wait=10
+explicit.wait=20
+page.load.timeout=30
+
+# Application URLs
+base.url=https://www.saucedemo.com
+staging.url=https://staging.saucedemo.com
+prod.url=https://www.saucedemo.com
+
+# Test Data
+test.data.file=src/test/resources/testData/testData.xlsx
+screenshot.path=screenshots/
+
+# Extent Reports
+extent.report.path=reports/ExtentReport.html
+extent.report.name=E-commerce Test Automation Report
+
+# Cross Browser Testing
+chrome.driver.path=
+firefox.driver.path=
+edge.driver.path=
+
+# Logging
+log.level=INFO

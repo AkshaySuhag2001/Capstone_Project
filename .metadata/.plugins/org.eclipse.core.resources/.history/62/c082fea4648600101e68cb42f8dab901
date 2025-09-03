@@ -1,0 +1,40 @@
+package pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+import java.util.regex.Pattern;
+
+
+public class ProductPage {
+    private WebDriver driver;
+
+    // dynamic add to cart button (any id that starts with "add-to-cart-button")
+    private By addToCartBtn = By.cssSelector("button[id^='add-to-cart-button']");
+    private By successBar = By.cssSelector("div.bar-notification.success");
+    private By closeBar = By.cssSelector("div.bar-notification.success span.close");
+    private By cartQty = By.cssSelector("span.cart-qty");
+    private By cartLink = By.cssSelector("a.ico-cart");
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void addToCart() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        WebElement addBtn = driver.findElement(By.id("add-to-cart-button-1")); // button for first product
+        addBtn.click();
+
+        // wait for success notification
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".bar-notification.success")));
+
+        // wait until cart quantity updates e.g. "(1)"
+        wait.until(ExpectedConditions.textMatches(By.cssSelector("span.cart-qty"), Pattern.compile("\\(\\d+\\)")));
+    }
+
+    public void openCart() {
+        driver.findElement(cartLink).click();
+    }
+}

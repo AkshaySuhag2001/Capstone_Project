@@ -1,0 +1,12 @@
+@regression @appointments
+Feature: Appointments
+
+  Background:
+    Given User is on OpenMRS login page
+    When User logs in with valid credentials
+    Then User should be logged in
+
+  Scenario: Start creating an appointment
+    Given User opens Appointments
+    When User starts to create an appointment
+    Then Appointment form should be visible

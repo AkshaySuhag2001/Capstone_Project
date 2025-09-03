@@ -1,0 +1,14 @@
+Feature: Patient Management
+
+  @regression @patient
+  Scenario: Register a new patient
+    Given User is logged in
+    When User navigates to register patient page
+    And enters patient details "John" "Doe" "Male" "01" "January" "1995"
+    Then Patient should be registered successfully
+
+  @regression @patient
+  Scenario: Search for an existing patient
+    Given User is logged in
+    When User searches for patient "John Doe"
+    Then Patient record should be displayed

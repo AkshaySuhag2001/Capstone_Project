@@ -1,0 +1,17 @@
+package pages;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.PageFactory;
+
+public class ProductPage {
+    private WebDriver driver;
+    private By addToCartBtn = By.cssSelector("button[id^='add-to-cart-button']");
+    private By cartLink = By.cssSelector("a.ico-cart");
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    public void addToCart() { driver.findElement(addToCartBtn).click(); }
+    public void openCart() { driver.findElement(cartLink).click(); }
+}

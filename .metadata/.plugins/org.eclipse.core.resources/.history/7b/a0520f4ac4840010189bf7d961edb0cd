@@ -1,0 +1,42 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.PageFactory;
+
+import java.util.List;
+
+public class SearchResultsPage {
+    private final WebDriver driver;
+
+    // Each product result usually has data-component-type='s-search-result'
+    private final By results = By.cssSelector("div[data-component-type='s-search-result']");
+    private final By productTitle = By.cssSelector("h2 a span");
+
+    public SearchResultsPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    public boolean hasResults() {
+        List<WebElement> list = driver.findElements(results);
+        return !list.isEmpty();
+    }
+
+    public void openFirstResult() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        List<WebElement> list = wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(results));
+        list.get(0).findElement(productTitle).click();
+    }
+
+
+    public void openResultByIndex(int idx) {
+        List<WebElement> list = driver.findElements(results);
+        if (list.size() > idx) {
+            list.get(idx).findElement(productTitle).click();
+        } else {
+            throw new RuntimeException("Not enough results");
+        }
+    }
+}

@@ -1,0 +1,10 @@
+# src/test/resources/config/config.properties
+baseUrl=https://o3.openmrs.org/openmrs/spa/login
+username=admin
+password=Admin123
+location=Outpatient Clinic
+browser=edge    # chrome | edge | firefox
+implicitWait=0
+explicitWait=20
+pageLoadTimeout=60
+headless=false

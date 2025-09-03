@@ -1,0 +1,34 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+import java.util.regex.Pattern;
+
+public class ProductPage {
+    private WebDriver driver;
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void addToCart() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        // locate the "Add to cart" button (works across all product pages)
+        WebElement addBtn = wait.until(
+                ExpectedConditions.elementToBeClickable(By.id("add-to-cart-button-4"));
+        );
+        addBtn.click();
+
+        // wait for green notification bar
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".bar-notification.success")));
+
+        // wait for cart qty to update e.g. "(1)"
+        wait.until(ExpectedConditions.textMatches(By.cssSelector("span.cart-qty"), Pattern.compile("\\(\\d+\\)")));
+    }
+}

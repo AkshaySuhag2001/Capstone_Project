@@ -1,0 +1,30 @@
+package pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.Config;
+import java.time.Duration;
+
+public class PatientPage {
+  private final WebDriver driver;
+  private final WebDriverWait wait;
+
+  private final By searchBox = By.xpath("/html/body/div[8]/div/header/div[3]/div[1]/div[1]/div/div/span/div/button");
+  private final By firstResult = By.cssSelector("table tbody tr");
+
+  public PatientPage(WebDriver driver) {
+    this.driver = driver;
+    this.wait = new WebDriverWait(driver, Duration.ofSeconds(Config.timeoutSec()));
+  }
+
+  public void search(String query) {
+    wait.until(ExpectedConditions.visibilityOfElementLocated(searchBox)).clear();
+    driver.findElement(searchBox).sendKeys(query);
+    wait.until(ExpectedConditions.visibilityOfElementLocated(firstResult));
+  }
+
+  public void openFirstResult() {
+    wait.until(ExpectedConditions.elementToBeClickable(firstResult)).click();
+  }
+}

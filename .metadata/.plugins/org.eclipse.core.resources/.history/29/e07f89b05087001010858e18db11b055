@@ -1,0 +1,28 @@
+package stepdefinitions;
+
+import io.cucumber.java.en.*;
+import org.assertj.core.api.Assertions;
+import pages.AppointmentPage;
+
+public class AppointmentSteps {
+
+    private AppointmentPage appt;
+
+    @Given("User opens Appointments")
+    public void user_opens_appointments() {
+        appt = new AppointmentPage(Hooks.context.getDriver());
+        appt.openAppointments();
+    }
+
+    @When("User starts to create an appointment")
+    public void user_starts_to_create_an_appointment() {
+        appt.startCreateAppointment();
+    }
+
+    @Then("Appointment form should be visible")
+    public void appointment_form_should_be_visible() {
+        Assertions.assertThat(appt.isFormVisible())
+                  .as("Appointment creation form visible")
+                  .isTrue();
+    }
+}

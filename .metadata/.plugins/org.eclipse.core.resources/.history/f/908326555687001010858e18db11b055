@@ -1,0 +1,30 @@
+package stepdefinitions;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import io.cucumber.java.Scenario;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
+import utils.DriverFactory;
+import utils.TestContext;
+
+public class Hooks {
+
+    public static TestContext context;
+
+    @Before
+    public void setUp() {
+        context = new TestContext();
+    }
+
+    @After
+    public void tearDown(Scenario scenario) {
+        try {
+            if (scenario.isFailed()) {
+                byte[] screenshot = ((TakesScreenshot) context.getDriver()).getScreenshotAs(OutputType.BYTES);
+                scenario.attach(screenshot, "image/png", "Failure Screenshot");
+            }
+        } catch (Exception ignored) {}
+        DriverFactory.quitDriver();
+    }
+}

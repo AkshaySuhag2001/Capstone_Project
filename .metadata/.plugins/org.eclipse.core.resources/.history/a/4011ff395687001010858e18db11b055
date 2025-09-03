@@ -1,0 +1,23 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class HomePage extends BasePage {
+
+    private final By registerPatientTile = By.xpath("//a[contains(@href,'register-patient') or contains(.,'Register a patient')]");
+    private final By searchPatientTile = By.xpath("//a[contains(@href,'patient-search') or contains(.,'Find patient') or contains(.,'Search patient')]");
+    private final By logoutBtn = By.xpath("//a[contains(@href,'logout') or @data-test='logout']");
+    private final By homeShell = By.cssSelector("[data-test='o3-home'] , main");
+
+    public HomePage(WebDriver driver) { super(driver); }
+
+    public boolean isLoaded() {
+        try { return wait.visible(homeShell).isDisplayed(); }
+        catch (Exception e) { return false; }
+    }
+
+    public void goToRegisterPatient() { wait.click(registerPatientTile); }
+    public void goToSearchPatient() { wait.click(searchPatientTile); }
+    public void logout() { wait.click(logoutBtn); }
+}

@@ -1,0 +1,35 @@
+package stepdefinitions;
+
+import base.BaseTest;
+import io.cucumber.java.en.*;
+import org.testng.Assert;
+import pages.LoginPage;
+
+public class LoginSteps extends BaseTest {
+    private LoginPage loginPage;
+
+    @When("User clicks login link")
+    public void user_clicks_login_link() {
+        getDriver().get("https://demo.nopcommerce.com/login");
+        loginPage = new LoginPage(getDriver());
+    }
+
+    @When("enters email {string} and password {string}")
+    public void enters_email_and_password(String email, String password) {
+        loginPage.login(email, password);
+    }
+
+    @Then("Error message is shown")
+    public void error_message_is_shown() {
+        Assert.assertTrue(loginPage.getError().contains("Login was unsuccessful"), "Error not shown!");
+    }
+    @When("enters email {string} and password {string}")
+    public void enters_validEmail_and_validPassword(String email, String password) {
+        loginPage.login(email, password);
+    }
+
+    @Then("Error message is shown")
+    public void login_is_shown() {
+        Assert.assertTrue(loginPage.isUserLoggedIn(), "User login");
+    }
+}

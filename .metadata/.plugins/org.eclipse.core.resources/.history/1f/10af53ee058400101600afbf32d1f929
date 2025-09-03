@@ -1,0 +1,148 @@
+package pages;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import utils.ConfigReader;
+import java.time.Duration;
+import java.util.List;
+
+/**
+ * HomePage class with updated Amazon locators
+ */
+public class HomePage {
+    private WebDriver driver;
+    private WebDriverWait wait;
+    
+    // Updated Amazon locators for 2025
+    @FindBy(id = "twotabsearchtextbox")
+    private WebElement searchBox;
+    
+    @FindBy(id = "nav-search-submit-button")
+    private WebElement searchButton;
+    
+    @FindBy(id = "nav-logo-sprites")
+    private WebElement amazonLogo;
+    
+    @FindBy(id = "nav-cart")
+    private WebElement cartIcon;
+    
+    // Alternative locators if main ones fail
+    @FindBy(css = "input[type='text'][placeholder*='Search']")
+    private WebElement altSearchBox;
+    
+    @FindBy(css = "a[href*='nav_logo']")
+    private WebElement altAmazonLogo;
+    
+    @FindBy(css = "#nav-cart, .nav-cart")
+    private WebElement altCartIcon;
+    
+    public HomePage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        PageFactory.initElements(driver, this);
+    }
+    
+    public void navigateToHomePage() {
+        String baseUrl = ConfigReader.getBaseUrl();
+        System.out.println("🌐 Navigating to: " + baseUrl);
+        driver.get(baseUrl);
+        
+        // Wait for page to load
+        try {
+            wait.until(ExpectedConditions.or(
+                ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.id("twotabsearchtextbox")),
+                ExpectedConditions.presenceOfElementLocated(org.openqa.selenium.By.cssSelector("input[type='text'][placeholder*='Search']")),
+                ExpectedConditions.titleContains("Amazon")
+            ));
+            System.out.println("✅ Amazon homepage loaded successfully");
+        } catch (Exception e) {
+            System.out.println("⚠️ Page load verification failed: " + e.getMessage());
+            System.out.println("📋 Current URL: " + driver.getCurrentUrl());
+            System.out.println("📋 Current Title: " + driver.getTitle());
+        }
+    }
+    
+    public boolean isHomepageLoaded() {
+        try {
+            // Check multiple indicators that we're on Amazon
+            boolean hasSearchBox = isElementPresent(searchBox) || isElementPresent(altSearchBox);
+            boolean hasLogo = isElementPresent(amazonLogo) || isElementPresent(altAmazonLogo);
+            boolean titleContainsAmazon = driver.getTitle().toLowerCase().contains("amazon");
+            boolean urlContainsAmazon = driver.getCurrentUrl().toLowerCase().contains("amazon");
+            
+            System.out.println("🔍 Homepage check - SearchBox: " + hasSearchBox + 
+                             ", Logo: " + hasLogo + 
+                             ", Title: " + titleContainsAmazon + 
+                             ", URL: " + urlContainsAmazon);
+            
+            return hasSearchBox || hasLogo || titleContainsAmazon || urlContainsAmazon;
+        } catch (Exception e) {
+            System.out.println("❌ Homepage verification error: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    private boolean isElementPresent(WebElement element) {
+        try {
+            return element != null && element.isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    public void searchFor(String searchTerm) {
+        try {
+            WebElement activeSearchBox = isElementPresent(searchBox) ? searchBox : altSearchBox;
+            
+            wait.until(ExpectedConditions.elementToBeClickable(activeSearchBox));
+            activeSearchBox.clear();
+            activeSearchBox.sendKeys(searchTerm);
+            System.out.println("🔍 Entered search term: " + searchTerm);
+            
+            // Try to click search button
+            try {
+                if (isElementPresent(searchButton)) {
+                    searchButton.click();
+                } else {
+                    // Alternative: press Enter
+                    activeSearchBox.sendKeys(org.openqa.selenium.Keys.ENTER);
+                }
+                System.out.println("🔍 Search submitted");
+            } catch (Exception e) {
+                System.out.println("⚠️ Search button click failed, trying Enter key");
+                activeSearchBox.sendKeys(org.openqa.selenium.Keys.ENTER);
+            }
+            
+            // Wait for search results to load
+            Thread.sleep(2000);
+            
+        } catch (Exception e) {
+            System.out.println("❌ Search failed: " + e.getMessage());
+            throw new RuntimeException("Failed to perform search", e);
+        }
+    }
+    
+    public boolean isSearchBoxVisible() {
+        return isElementPresent(searchBox) || isElementPresent(altSearchBox);
+    }
+    
+    public boolean isCartIconVisible() {
+        return isElementPresent(cartIcon) || isElementPresent(altCartIcon);
+    }
+    
+    public boolean isAmazonLogoVisible() {
+        return isElementPresent(amazonLogo) || isElementPresent(altAmazonLogo);
+    }
+    
+    public String getPageTitle() {
+        return driver.getTitle();
+    }
+    
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
+    }
+}

@@ -1,0 +1,49 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage extends BasePage {
+
+	// pages/LoginPage.java
+	private final By username = By.cssSelector("input#username, input[name='username']");
+	private final By continueBtn = By.xpath("//button[contains(.,'Continue')] | //button[@type='submit']");
+	private final By password = By.cssSelector("input#password, input[name='password']");
+	private final By locationsContainer = By.xpath("//*[contains(@class,'location') or contains(@id,'location')]");
+	private final By loginBtn = By.xpath("//button[contains(.,'Log in')] | //button[@type='submit']");
+
+	public void open(String baseUrl) { driver.get(baseUrl); }
+
+	public void enterUsernameAndContinue(String u) {
+	    WebElement userField = wait.visible(username);
+	    userField.clear();
+	    userField.sendKeys(u);
+	    // clicking Continue navigates/refreshes the SPA view
+	    wait.click(continueBtn);
+	    // wait for the old field to go stale and DOM to settle
+	    try { new WebDriverWait(driver, Duration.ofSeconds(10))
+	        .until(ExpectedConditions.stalenessOf(userField)); } catch (Exception ignored) {}
+	    waitForStableLoginView();
+	}
+
+	private void waitForStableLoginView() {
+	    // wait for either password field or error to be visible, and for readyState complete
+	    try { wait.visible(password); } catch (Exception ignored) {}
+	    new WebDriverWait(driver, Duration.ofSeconds(10))
+	        .until(d -> ((JavascriptExecutor) d).executeScript("return document.readyState").equals("complete"));
+	}
+
+	public void enterPassword(String p) {
+	    wait.visible(password).clear();
+	    driver.findElement(password).sendKeys(p);
+	}
+
+	public void chooseLocation(String loc) {
+	    // ensure the list has rendered; then use refreshed-clickable for stability
+	    try { wait.visible(locationsContainer); } catch (Exception ignored) {}
+	    wait.click(locationOption(loc));
+	}
+
+	public void clickLogin() { wait.click(loginBtn); }
+
+}

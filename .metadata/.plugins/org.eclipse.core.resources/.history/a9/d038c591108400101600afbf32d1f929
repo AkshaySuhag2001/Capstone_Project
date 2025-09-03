@@ -1,0 +1,55 @@
+package stepDefinitions;
+
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import org.testng.Assert;
+import pages.HomePage;
+import utils.DriverManager;
+
+/**
+ * CommonSteps class for common step definitions - FIXED VERSION
+ */
+public class CommonSteps {
+    private HomePage homePage;
+    
+    public CommonSteps() {
+        // Initialize HomePage with WebDriver from DriverManager
+        this.homePage = new HomePage(DriverManager.getDriver());
+    }
+    
+    @Given("I am on Amazon homepage")
+    public void i_am_on_amazon_homepage() {
+        homePage.navigateToHomePage();
+        // Use the new method name from updated HomePage
+        Assert.assertTrue(homePage.isHomepageLoaded(), "Amazon homepage should be loaded");
+    }
+    
+    @When("I navigate to Amazon homepage")
+    public void i_navigate_to_amazon_homepage() {
+        homePage.navigateToHomePage();
+    }
+    
+    @Then("I should see Amazon homepage loaded successfully")
+    public void i_should_see_amazon_homepage_loaded_successfully() {
+        Assert.assertTrue(homePage.isHomepageLoaded(), "Amazon homepage should be loaded successfully");
+        Assert.assertTrue(homePage.isAmazonLogoVisible(), "Amazon logo should be displayed");
+    }
+    
+    @Then("the page title should contain {string}")
+    public void the_page_title_should_contain(String expectedTitleText) {
+        String actualTitle = homePage.getPageTitle();
+        Assert.assertTrue(actualTitle.contains(expectedTitleText), 
+            "Page title should contain '" + expectedTitleText + "' but was '" + actualTitle + "'");
+    }
+    
+    @Then("I should see the search box")
+    public void i_should_see_the_search_box() {
+        Assert.assertTrue(homePage.isSearchBoxVisible(), "Search box should be visible");
+    }
+    
+    @Then("I should see the cart icon")
+    public void i_should_see_the_cart_icon() {
+        Assert.assertTrue(homePage.isCartIconVisible(), "Cart icon should be visible");
+    }
+}

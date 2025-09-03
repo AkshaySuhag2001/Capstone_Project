@@ -1,0 +1,49 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage extends BasePage {
+
+    private final By username = By.cssSelector("input#username, input[name='username']");
+    private final By continueBtn = By.xpath("//button[contains(.,'Continue')] | //button[@type='submit']");
+    private final By password = By.cssSelector("input#password, input[name='password']");
+    private final By loginBtn = By.xpath("//button[contains(.,'Log in')] | //button[@type='submit']");
+    private final By loginError = By.cssSelector("[data-test='login-error'], .error, .alert-danger");
+    private final By userMenu = By.cssSelector("[data-testid='user-menu'], [data-test='user-menu'], header [role='button']");
+
+    private By locationOption(String location) {
+        return By.xpath(
+            "//button[contains(@id,'location')][contains(.,'" + location + "')] | " +
+            "//li[contains(@class,'location')][contains(.,'" + location + "')] | " +
+            "//*[self::span or self::button][contains(normalize-space(.),'" + location + "')]"
+        );
+    }
+
+    public LoginPage(WebDriver driver) { super(driver); }
+
+    public void open(String baseUrl) { driver.get(baseUrl); }
+
+    public void enterUsernameAndContinue(String u) {
+        wait.visible(username).clear();
+        driver.findElement(username).sendKeys(u);
+        wait.click(continueBtn);
+    }
+
+    public void enterPassword(String p) {
+        wait.visible(password).clear();
+        driver.findElement(password).sendKeys(p);
+    }
+
+    public void chooseLocation(String loc) { wait.click(locationOption(loc)); }
+    public void clickLogin() { wait.click(loginBtn); }
+
+    public boolean isLoggedIn() {
+        try { return wait.visible(userMenu).isDisplayed(); }
+        catch (Exception e) { return false; }
+    }
+
+    public boolean isErrorVisible() {
+        return driver.findElements(loginError).size() > 0;
+    }
+}

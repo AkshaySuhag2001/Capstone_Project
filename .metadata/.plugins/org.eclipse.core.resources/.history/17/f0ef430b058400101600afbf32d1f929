@@ -1,0 +1,84 @@
+package stepDefinitions;
+
+import io.cucumber.java.en.When;
+import io.cucumber.java.en.Then;
+import org.testng.Assert;
+import pages.HomePage;
+import pages.SearchPage;
+
+/**
+ * SearchSteps class for search functionality step definitions
+ */
+public class SearchSteps {
+    private HomePage homePage;
+    private SearchPage searchPage;
+    
+    public SearchSteps() {
+        this.homePage = new HomePage();
+        this.searchPage = new SearchPage();
+    }
+    
+    @When("I search for {string}")
+    public void i_search_for(String searchTerm) {
+        homePage.searchProduct(searchTerm);
+    }
+    
+    @When("I search for product {string}")
+    public void i_search_for_product(String productName) {
+        homePage.searchProduct(productName);
+    }
+    
+    @Then("I should see search results")
+    public void i_should_see_search_results() {
+        Assert.assertTrue(searchPage.areSearchResultsDisplayed(), 
+            "Search results should be displayed");
+        Assert.assertTrue(searchPage.getSearchResultsCount() > 0, 
+            "At least one search result should be present");
+    }
+    
+    @Then("I should see search results for {string}")
+    public void i_should_see_search_results_for(String searchTerm) {
+        Assert.assertTrue(searchPage.areSearchResultsDisplayed(), 
+            "Search results should be displayed for: " + searchTerm);
+        Assert.assertTrue(searchPage.getSearchResultsCount() > 0, 
+            "At least one search result should be present for: " + searchTerm);
+    }
+    
+    @When("I click on the first search result")
+    public void i_click_on_the_first_search_result() {
+        Assert.assertTrue(searchPage.areSearchResultsDisplayed(), 
+            "Search results should be available before clicking");
+        searchPage.clickFirstSearchResult();
+    }
+    
+    @When("I click on search result number {int}")
+    public void i_click_on_search_result_number(int resultNumber) {
+        int index = resultNumber - 1;
+        Assert.assertTrue(searchPage.getSearchResultsCount() > index, 
+            "Search result " + resultNumber + " should exist");
+        searchPage.clickSearchResult(index);
+    }
+    
+    @Then("I should see at least {int} search results")
+    public void i_should_see_at_least_search_results(int minimumResults) {
+        int actualResults = searchPage.getSearchResultsCount();
+        Assert.assertTrue(actualResults >= minimumResults, 
+            "Should see at least " + minimumResults + " results, but found " + actualResults);
+    }
+    
+    @Then("search results should contain product titles")
+    public void search_results_should_contain_product_titles() {
+        Assert.assertTrue(searchPage.getSearchResultsCount() > 0, 
+            "Search results should be present");
+        
+        String firstResultTitle = searchPage.getProductTitle(0);
+        Assert.assertFalse(firstResultTitle.isEmpty(), 
+            "First search result should have a title");
+    }
+    
+    @Then("I should be able to see product prices")
+    public void i_should_be_able_to_see_product_prices() {
+        Assert.assertTrue(searchPage.getSearchResultsCount() > 0, 
+            "Search results should be present to check prices");
+    }
+}

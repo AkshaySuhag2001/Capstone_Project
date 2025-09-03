@@ -1,0 +1,55 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.Select;
+
+public class PatientPage extends BasePage {
+
+    // Registration fields
+    private final By givenName = By.cssSelector("input[name='givenName'], input#givenName");
+    private final By familyName = By.cssSelector("input[name='familyName'], input#familyName");
+    private final By gender = By.cssSelector("select#gender-field, select[name='gender']");
+    private final By birthDay = By.cssSelector("input#birthdateDay-field, input[name='birthdateDay']");
+    private final By birthMonth = By.cssSelector("select#birthdateMonth-field, select[name='birthdateMonth']");
+    private final By birthYear = By.cssSelector("input#birthdateYear-field, input[name='birthdateYear']");
+    private final By confirmBtn = By.cssSelector("button#submit, button[type='submit'], button:has(svg)");
+
+    // Search
+    private final By searchInput = By.cssSelector("input#patient-search, input[placeholder*='Search'], input[type='search']");
+    private final By firstSearchResult = By.xpath("(//table//tr[td] | //ul/li//a)[1]");
+    private final By patientHeader = By.cssSelector("[data-test='patient-header'], h1, h2");
+
+    public PatientPage(WebDriver driver) { super(driver); }
+
+    public void fillRegistration(String first, String last, String gen, String day, String month, String year) {
+        wait.visible(givenName).clear();
+        driver.findElement(givenName).sendKeys(first);
+
+        wait.visible(familyName).clear();
+        driver.findElement(familyName).sendKeys(last);
+
+        Select g = new Select(wait.visible(gender));
+        g.selectByVisibleText(gen);
+
+        wait.visible(birthDay).clear();
+        driver.findElement(birthDay).sendKeys(day);
+        new Select(wait.visible(birthMonth)).selectByVisibleText(month);
+        wait.visible(birthYear).clear();
+        driver.findElement(birthYear).sendKeys(year);
+    }
+
+    public void submitRegistration() { wait.click(confirmBtn); }
+
+    public void searchPatient(String query) {
+        wait.visible(searchInput).clear();
+        driver.findElement(searchInput).sendKeys(query);
+    }
+
+    public void openFirstSearchResult() { wait.click(firstSearchResult); }
+
+    public boolean isPatientHeaderVisible() {
+        try { return wait.visible(patientHeader).isDisplayed(); }
+        catch (Exception e) { return false; }
+    }
+}

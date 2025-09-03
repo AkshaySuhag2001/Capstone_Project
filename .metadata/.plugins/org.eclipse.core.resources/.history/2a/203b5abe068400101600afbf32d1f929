@@ -1,0 +1,92 @@
+package pages;
+
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+
+/**
+ * ProductPage class for Amazon product detail page
+ */
+public class ProductPage extends BasePage {
+    
+    @FindBy(id = "productTitle")
+    private WebElement productTitle;
+    
+    @FindBy(css = ".a-price-whole")
+    private WebElement productPrice;
+    
+    @FindBy(id = "add-to-cart-button")
+    private WebElement addToCartButton;
+    
+    @FindBy(id = "buy-now-button")
+    private WebElement buyNowButton;
+    
+    @FindBy(css = "#landingImage")
+    private WebElement productImage;
+    
+    @FindBy(css = "#availability span")
+    private WebElement availabilityInfo;
+    
+    @FindBy(css = "[data-hook='review-star-rating'] span")
+    private WebElement productRating;
+    
+    @FindBy(css = ".a-alert-success")
+    private WebElement addToCartSuccessMessage;
+    
+    public String getProductTitle() {
+        return getElementText(productTitle);
+    }
+    
+    public String getProductPrice() {
+        try {
+            return getElementText(productPrice);
+        } catch (Exception e) {
+            return "Price not available";
+        }
+    }
+    
+    public void clickAddToCart() {
+        waitForElementToBeClickable(addToCartButton);
+        clickElement(addToCartButton);
+    }
+    
+    public void clickBuyNow() {
+        waitForElementToBeClickable(buyNowButton);
+        clickElement(buyNowButton);
+    }
+    
+    public String getAvailabilityStatus() {
+        try {
+            return getElementText(availabilityInfo);
+        } catch (Exception e) {
+            return "Availability info not found";
+        }
+    }
+    
+    public String getProductRating() {
+        try {
+            return productRating.getAttribute("textContent");
+        } catch (Exception e) {
+            return "Rating not available";
+        }
+    }
+    
+    public boolean isAddToCartButtonAvailable() {
+        return isElementDisplayed(addToCartButton);
+    }
+    
+    public boolean isBuyNowButtonAvailable() {
+        return isElementDisplayed(buyNowButton);
+    }
+    
+    public boolean isProductPageLoaded() {
+        return isElementDisplayed(productTitle) && isElementDisplayed(productImage);
+    }
+    
+    public boolean isAddToCartSuccessful() {
+        try {
+            return isElementDisplayed(addToCartSuccessMessage);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

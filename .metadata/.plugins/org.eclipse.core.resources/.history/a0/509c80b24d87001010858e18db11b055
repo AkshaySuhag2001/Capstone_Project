@@ -1,0 +1,35 @@
+package pageobjects;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.Config;
+import java.time.Duration;
+
+public class RegisterPatientPage {
+  private final WebDriver driver;
+  private final WebDriverWait wait;
+
+  // Example fields — adjust selectors to your instance as UI evolves
+  private final By givenName = By.xpath("//input[@name='givenName' or @placeholder='Given name']");
+  private final By familyName = By.xpath("//input[@name='familyName' or @placeholder='Family name']");
+  private final By gender = By.xpath("//select[@name='gender']");
+  private final By birthDate = By.xpath("//input[@type='date' or @name='birthdate']");
+  private final By submit = By.xpath("//button[.='Save' or .='Confirm' or .='Submit']");
+
+  public RegisterPatientPage(WebDriver driver) {
+    this.driver = driver;
+    this.wait = new WebDriverWait(driver, Duration.ofSeconds(Config.timeoutSec()));
+  }
+
+  public void fillMinimal(String fName, String lName, String g, String dob) {
+    wait.until(ExpectedConditions.visibilityOfElementLocated(givenName)).sendKeys(fName);
+    driver.findElement(familyName).sendKeys(lName);
+    try { driver.findElement(gender).sendKeys(g); } catch (NoSuchElementException ignore) {}
+    try { driver.findElement(birthDate).sendKeys(dob); } catch (NoSuchElementException ignore) {}
+  }
+
+  public void submit() {
+    wait.until(ExpectedConditions.elementToBeClickable(submit)).click();
+  }
+}

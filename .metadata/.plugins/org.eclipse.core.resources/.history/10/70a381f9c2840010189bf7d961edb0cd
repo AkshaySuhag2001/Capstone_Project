@@ -1,0 +1,36 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.PageFactory;
+
+public class HomePage {
+    private final WebDriver driver;
+
+    private final By searchBox = By.id("twotabsearchtextbox");
+    private final By searchBtn = By.id("nav-search-submit-button");
+    private final By accountMenu = By.id("nav-link-accountList");
+
+    public HomePage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    public void open() {
+        driver.get("https://www.amazon.com/");
+    }
+
+    public void search(String query) {
+        WebElement box = driver.findElement(searchBox);
+        box.clear();
+        box.sendKeys(query);
+        // either press enter or click search
+        box.sendKeys(Keys.ENTER);
+    }
+
+    public void openSignIn() {
+        driver.findElement(accountMenu).click();
+    }
+}

@@ -1,0 +1,41 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class LoginPage extends BasePage {
+
+    private By usernameInput = By.id("username");
+    private By passwordInput = By.id("password");
+    private By locationOption = By.id("Outpatient Clinic");
+    private By loginButton = By.id("loginButton");
+    private By errorMessage = By.cssSelector(".error-message");
+
+    public LoginPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void enterUsername(String username) {
+        driver.findElement(usernameInput).sendKeys(username);
+    }
+
+    public void enterPassword(String password) {
+        driver.findElement(passwordInput).sendKeys(password);
+    }
+
+    public void selectLocation(String location) {
+        driver.findElement(By.xpath("//li[contains(text(),'" + location + "')]")).click();
+    }
+
+    public void clickLogin() {
+        driver.findElement(loginButton).click();
+    }
+
+    public boolean isLoginSuccessful() {
+        return driver.getCurrentUrl().contains("home.page");
+    }
+
+    public boolean isErrorDisplayed() {
+        return driver.findElements(errorMessage).size() > 0;
+    }
+}

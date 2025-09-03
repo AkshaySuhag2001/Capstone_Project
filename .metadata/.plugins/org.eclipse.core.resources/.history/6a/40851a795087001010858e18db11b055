@@ -1,0 +1,43 @@
+package stepdefinitions;
+
+import io.cucumber.java.en.*;
+import org.testng.Assert;
+import org.openqa.selenium.WebDriver;
+import pages.LoginPage;
+import utils.DriverFactory;
+
+public class LoginSteps {
+    private WebDriver driver = DriverFactory.getDriver();
+    private LoginPage loginPage = new LoginPage(driver);
+
+    @Given("User opens OpenMRS login page")
+    public void openLoginPage() {
+        driver.get("https://o3.openmrs.org");
+    }
+
+    @When("User enters username {string} and password {string}")
+    public void enterCredentials(String username, String password) {
+        loginPage.enterUsername(username);
+        loginPage.enterPassword(password);
+    }
+
+    @When("selects location {string}")
+    public void selectLocation(String location) {
+        loginPage.selectLocation(location);
+    }
+
+    @When("clicks login")
+    public void clickLogin() {
+        loginPage.clickLogin();
+    }
+
+    @Then("User should be logged in successfully")
+    public void verifyLoginSuccess() {
+        Assert.assertTrue(loginPage.isLoginSuccessful(), "Login failed!");
+    }
+
+    @Then("Error message should be displayed")
+    public void verifyLoginError() {
+        Assert.assertTrue(loginPage.isErrorDisplayed(), "Error message not displayed!");
+    }
+}

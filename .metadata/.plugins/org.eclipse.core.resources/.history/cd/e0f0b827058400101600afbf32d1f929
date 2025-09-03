@@ -1,0 +1,112 @@
+package stepDefinitions;
+
+import io.cucumber.java.en.When;
+import io.cucumber.java.en.Then;
+import org.testng.Assert;
+import pages.CartPage;
+import pages.HomePage;
+
+/**
+ * CartSteps class for cart functionality step definitions
+ */
+public class CartSteps {
+    private CartPage cartPage;
+    private HomePage homePage;
+    
+    public CartSteps() {
+        this.cartPage = new CartPage();
+        this.homePage = new HomePage();
+    }
+    
+    @When("I navigate to cart")
+    public void i_navigate_to_cart() {
+        cartPage.navigateToCart();
+    }
+    
+    @When("I click on cart icon")
+    public void i_click_on_cart_icon() {
+        homePage.clickCart();
+    }
+    
+    @Then("I should be on the cart page")
+    public void i_should_be_on_the_cart_page() {
+        Assert.assertTrue(cartPage.isCartPageLoaded(), 
+            "Cart page should be loaded");
+    }
+    
+    @Then("I should see the cart page")
+    public void i_should_see_the_cart_page() {
+        Assert.assertTrue(cartPage.isCartPageLoaded(), 
+            "Cart page should be displayed");
+    }
+    
+    @Then("I should see items in cart")
+    public void i_should_see_items_in_cart() {
+        Assert.assertFalse(cartPage.isCartEmpty(), 
+            "Cart should contain items");
+        Assert.assertTrue(cartPage.getCartItemsCount() > 0, 
+            "Cart should have at least one item");
+    }
+    
+    @Then("I should see {int} item in cart")
+    public void i_should_see_item_in_cart(int expectedCount) {
+        int actualCount = cartPage.getCartItemsCount();
+        Assert.assertEquals(actualCount, expectedCount, 
+            "Cart should contain " + expectedCount + " item(s), but found " + actualCount);
+    }
+    
+    @Then("cart should not be empty")
+    public void cart_should_not_be_empty() {
+        Assert.assertFalse(cartPage.isCartEmpty(), 
+            "Cart should not be empty");
+    }
+    
+    @Then("I should see cart subtotal")
+    public void i_should_see_cart_subtotal() {
+        String subtotal = cartPage.getSubtotalAmount();
+        Assert.assertFalse(subtotal.equals("Subtotal not available"), 
+            "Cart subtotal should be displayed");
+        System.out.println("Cart subtotal: " + subtotal);
+    }
+    
+    @Then("I should see Proceed to Checkout button")
+    public void i_should_see_proceed_to_checkout_button() {
+        Assert.assertTrue(cartPage.isProceedToCheckoutAvailable(), 
+            "Proceed to Checkout button should be visible");
+    }
+    
+    @When("I click Proceed to Checkout")
+    public void i_click_proceed_to_checkout() {
+        Assert.assertTrue(cartPage.isProceedToCheckoutAvailable(), 
+            "Proceed to Checkout button should be available");
+        cartPage.proceedToCheckout();
+    }
+    
+    @When("I remove the first item from cart")
+    public void i_remove_the_first_item_from_cart() {
+        Assert.assertFalse(cartPage.isCartEmpty(), 
+            "Cart should not be empty before removing items");
+        cartPage.deleteCartItem(0);
+    }
+    
+    @Then("I should see cart item details")
+    public void i_should_see_cart_item_details() {
+        Assert.assertFalse(cartPage.isCartEmpty(), 
+            "Cart should contain items to show details");
+        
+        if (cartPage.getCartItemsCount() > 0) {
+            String firstItemTitle = cartPage.getCartItemTitle(0);
+            Assert.assertFalse(firstItemTitle.isEmpty(), 
+                "Cart item should have a title");
+            System.out.println("First cart item: " + firstItemTitle);
+        }
+    }
+    
+    @Then("cart icon should show item count")
+    public void cart_icon_should_show_item_count() {
+        String cartCount = homePage.getCartCount();
+        Assert.assertFalse(cartCount.equals("0"), 
+            "Cart icon should show item count greater than 0");
+        System.out.println("Cart count: " + cartCount);
+    }
+}

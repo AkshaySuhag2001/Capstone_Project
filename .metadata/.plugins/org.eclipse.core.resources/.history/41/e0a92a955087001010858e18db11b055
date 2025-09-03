@@ -1,0 +1,17 @@
+Feature: Login to OpenMRS
+
+  @smoke @login
+  Scenario: Valid Login
+    Given User opens OpenMRS login page
+    When User enters username "admin" and password "Admin123"
+    And selects location "Outpatient Clinic"
+    And clicks login
+    Then User should be logged in successfully
+
+  @smoke @login
+  Scenario: Invalid Login
+    Given User opens OpenMRS login page
+    When User enters username "wrong" and password "badpass"
+    And selects location "Outpatient Clinic"
+    And clicks login
+    Then Error message should be displayed
